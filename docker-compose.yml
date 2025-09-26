@@ -1,0 +1,13 @@
+services:
+  app:
+    build: .
+    volumes:
+      - .:/app
+      - excel-data:/app/user_files
+    ports:
+      - "8501:8501"
+    environment:
+      - STREAMLIT_SERVER_WATCH_FILE_SYSTEM=true
+
+volumes:
+  excel-data:
