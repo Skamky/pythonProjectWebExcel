@@ -1,13 +1,16 @@
+version: '3.8'
+
 services:
-  app:
-    build: .
-    volumes:
-      - .:/app
-      - excel-data:/app/user_files
+  streamlit-app:
+    build:
+      context: .
+      target: production
     ports:
       - "8501:8501"
+    restart: unless-stopped
     environment:
-      - STREAMLIT_SERVER_WATCH_FILE_SYSTEM=true
-
-volumes:
-  excel-data:
+      - STREAMLIT_SERVER_PORT=8501
+      - STREAMLIT_SERVER_ADDRESS=0.0.0.0
+      - PYTHONUNBUFFERED=1
+    # env_file:
+    #   - .env.prod
