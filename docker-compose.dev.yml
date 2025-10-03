@@ -1,0 +1,15 @@
+version: '3.8'
+
+services:
+  streamlit-app:
+    build:
+      context: .
+      target: development
+      args:
+        APP_ENTRYPOINT: "main.py"  # ← переопределяем если нужно
+    ports:
+      - "8501:8501"
+    volumes:
+      - .:/app
+    environment:
+      - APP_ENTRYPOINT=main.py

@@ -13,8 +13,19 @@ COPY pyproject.toml poetry.lock* ./
 RUN poetry install --only=main --no-root && \
     poetry run pip freeze > requirements.txt
 
+
+
+
 # Стадия для разработки
 FROM python:3.12-slim as development
+
+# Переменные для разработки
+ENV STREAMLIT_SERVER_PORT=8501 \
+    STREAMLIT_SERVER_ADDRESS=0.0.0.0 \
+    PYTHONUNBUFFERED=1 \
+    STREAMLIT_BROWSER_GATHER_USAGE_STATS=false \
+    STREAMLIT_SERVER_RUN_ON_SAVE=true \
+    APP_ENTRYPOINT=main.py
 
 WORKDIR /app
 
@@ -29,10 +40,22 @@ RUN pip install --no-cache-dir -r requirements.txt && \
 COPY . .
 RUN poetry install --no-root
 
-CMD ["poetry", "run", "streamlit", "run", "main.py", "--server.port=8501", "--server.address=0.0.0.0"]
+CMD ["sh", "-c", "poetry run streamlit run ${APP_ENTRYPOINT} --server.port=${STREAMLIT_SERVER_PORT} --server.address=${STREAMLIT_SERVER_ADDRESS}"]
+
+
+
+
+
 
 # Стадия для продакшена
 FROM python:3.12-slim as production
+
+# Переменные для продакшена
+ENV STREAMLIT_SERVER_PORT=8501 \
+    STREAMLIT_SERVER_ADDRESS=0.0.0.0 \
+    PYTHONUNBUFFERED=1 \
+    STREAMLIT_BROWSER_GATHER_USAGE_STATS=false \
+    APP_ENTRYPOINT=main.py
 
 WORKDIR /app
 
@@ -49,4 +72,4 @@ COPY . .
 RUN useradd -m -u 1000 appuser && chown -R appuser:appuser /app
 USER appuser
 
-CMD ["streamlit", "run", "main.py", "--server.port=8501", "--server.address=0.0.0.0"]
+CMD ["sh", "-c", "streamlit run ${APP_ENTRYPOINT} --server.port=${STREAMLIT_SERVER_PORT} --server.address=${STREAMLIT_SERVER_ADDRESS}"]
