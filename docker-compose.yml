@@ -1,7 +1,7 @@
 version: '3.8'
 
 services:
-  streamlit-app:
+  streamlit-app-prod:
     build:
       context: .
       target: production

@@ -28,7 +28,7 @@ def main():
         df_original = pd.DataFrame(data, columns=columns)
 
         st.subheader("Исходные данные (без пересчета формул)")
-        st.dataframe(df_original)
+        st.table(df_original)
 
         # Теперь пересчитываем формулы с помощью xlcalculator
         st.subheader("Данные с пересчитанными формулами")
@@ -54,10 +54,12 @@ def main():
                     cell = sheet.cell(row=row, column=col)
                     row_data.append(cell.value)
             data_calculated.append(row_data)
+# TODO Добавить конвертацию данных перед вывод что бы уьрать варнинг
 
-        df_calculated = pd.DataFrame(data_calculated, columns=columns)
+        # Преобразовать все данные в строки перед созданием DataFrame
+        data_calculated_str = [[str(item) for item in row] for row in data_calculated]
+        df_calculated = pd.DataFrame(data_calculated_str, columns=columns)
         st.dataframe(df_calculated)
-
     except Exception as e:
         st.error(f"Ошибка при загрузке файла: {e}")
 
